@@ -25,8 +25,6 @@ const ENTRIES: Entry[] = [
   },
 ];
 
-const ROW_HEIGHT = 64;
-
 export function Education(): ReactNode {
   return (
     <div className="flex flex-col gap-3">
@@ -38,8 +36,7 @@ export function Education(): ReactNode {
           {ENTRIES.map((entry) => (
             <li
               key={`${entry.school}-${entry.period}`}
-              className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2"
-              style={{ minHeight: ROW_HEIGHT }}
+              className="bg-background border-foreground/5 flex min-h-[64px] items-center gap-4 rounded-3xl border p-2"
             >
               <SchoolLogo entry={entry} />
               <div className="flex min-w-0 flex-col">
@@ -64,9 +61,8 @@ function SchoolLogo({ entry }: { entry: Entry }): ReactNode {
   const initials = entry.school.charAt(0);
   return (
     <span
-      className="border-foreground/15 inline-flex h-12 w-12 shrink-0 items-center justify-center border"
+      className="border-foreground/15 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border"
       aria-hidden="true"
-      style={{ borderRadius: 14 }}
     >
       {entry.slug ? (
         <img

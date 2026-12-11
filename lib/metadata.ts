@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 
 export const siteConfig = {
-  name: "Portfolio",
+  name: "Josh Mercer",
   description:
-    "A modern, accessible portfolio template built with Next.js, Tailwind CSS, and TypeScript.",
+    "Josh Mercer is an independent design engineer focused on interfaces that feel calm, considered, and quietly fast.",
   url: "https://example.com",
-  ogImage: "/og-image.png",
-  creator: "@yourhandle",
+  ogImage: "/og-image.jpg",
+  creator: "@joshmercer",
   authors: [
     {
-      name: "Your Name",
+      name: "Josh Mercer",
       url: "https://example.com",
     },
   ],
@@ -71,11 +71,6 @@ export const baseMetadata: Metadata = {
     images: [siteConfig.ogImage],
     creator: siteConfig.creator,
   },
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-icon.png",
-  },
   manifest: "/site.webmanifest",
 };
 
@@ -102,6 +97,9 @@ export function createMetadata({
       canonical: path,
     },
     openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: siteConfig.name,
       title: title ?? siteConfig.name,
       description: description ?? siteConfig.description,
       url,
@@ -115,9 +113,11 @@ export function createMetadata({
       ],
     },
     twitter: {
+      card: "summary_large_image",
       title: title ?? siteConfig.name,
       description: description ?? siteConfig.description,
       images: [ogImage],
+      creator: siteConfig.creator,
     },
     ...(noIndex && {
       robots: {

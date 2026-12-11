@@ -79,6 +79,8 @@ void main(){
   gl_FragColor=vec4(outColor,1.0);
 }`;
 
+const STILL_TIME = 6;
+
 const D = {
   flowSpeed: [0.1, 0.2] as [number, number],
   iterations: 14,
@@ -118,8 +120,7 @@ function readBgColor(el: HTMLElement): [number, number, number] {
   const parsed = varVal ? parseColor(varVal) : null;
   if (parsed) return parsed;
   const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:absolute;width:0;height:0;background:var(--background);";
+  probe.className = "absolute size-0 bg-background";
   el.appendChild(probe);
   const raw = getComputedStyle(probe).backgroundColor;
   el.removeChild(probe);
@@ -137,17 +138,23 @@ export function ShaderFlow(props: ShaderFlowProps): ReactNode {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    const r = new Renderer({
-      dpr: Math.min(window.devicePixelRatio || 1, 1),
-      alpha: false,
-      antialias: false,
-      powerPreference: "high-performance",
-    });
+    let r: Renderer;
+    try {
+      r = new Renderer({
+        dpr: Math.min(window.devicePixelRatio || 1, 1),
+        alpha: false,
+        antialias: false,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
     const gl = r.gl;
-    gl.canvas.style.width = "100%";
-    gl.canvas.style.height = "100%";
-    gl.canvas.style.display = "block";
+    gl.canvas.className = "block h-full w-full";
     el.appendChild(gl.canvas);
 
     const geo = new Triangle(gl);
@@ -193,7 +200,10 @@ export function ShaderFlow(props: ShaderFlowProps): ReactNode {
     };
 
     onResize();
-    const ro = new ResizeObserver(onResize);
+    const ro = new ResizeObserver(() => {
+      onResize();
+      if (reduceMotion) renderStill();
+    });
     ro.observe(el);
 
     let raf = 0;
@@ -217,7 +227,10 @@ export function ShaderFlow(props: ShaderFlowProps): ReactNode {
     const syncBg = (): void => {
       p.uniforms.uBgColor.value = readBgColor(document.documentElement);
     };
-    const themeObserver = new MutationObserver(syncBg);
+    const themeObserver = new MutationObserver(() => {
+      syncBg();
+      if (reduceMotion) renderStill();
+    });
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class", "data-theme", "style"],
@@ -240,6 +253,12 @@ export function ShaderFlow(props: ShaderFlowProps): ReactNode {
       ];
     };
 
+    const renderStill = (): void => {
+      p.uniforms.uT.value = STILL_TIME;
+      sync();
+      r.render({ scene });
+    };
+
     const tick = (): void => {
       if (visible && onScreen) {
         p.uniforms.uT.value = (performance.now() - t0) / 1000;
@@ -248,7 +267,8 @@ export function ShaderFlow(props: ShaderFlowProps): ReactNode {
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    if (reduceMotion) renderStill();
+    else raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);

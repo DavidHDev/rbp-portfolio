@@ -1,11 +1,11 @@
 {
-  "name": "Your Site Name",
-  "short_name": "Site",
-  "description": "A modern, accessible landing page template built with Next.js, Tailwind CSS, and TypeScript.",
+  "name": "Josh Mercer",
+  "short_name": "Josh Mercer",
+  "description": "Josh Mercer is an independent design engineer focused on interfaces that feel calm, considered, and quietly fast.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0066FF",
+  "theme_color": "#0a0a0a",
   "icons": [
     {
       "src": "/icon-192.png",

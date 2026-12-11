@@ -6,8 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 type Chip = {
   label: string;
   slug: string;
-  bg: string;
-  fg: string;
+  className: string;
   iconUrl?: string;
 };
 
@@ -15,23 +14,33 @@ const CHIPS: Chip[] = [
   {
     label: "Figma",
     slug: "figma",
-    bg: "#1f1f1f",
-    fg: "#ffffff",
+    className: "bg-[#1f1f1f] text-white",
     iconUrl: "https://svgl.app/library/figma.svg",
   },
-  { label: "React", slug: "react", bg: "#1FB6CB", fg: "#ffffff" },
-  { label: "Next.js", slug: "nextdotjs", bg: "#1f1f1f", fg: "#ffffff" },
-  { label: "TypeScript", slug: "typescript", bg: "#2F74C0", fg: "#ffffff" },
-  { label: "shadcn/ui", slug: "shadcnui", bg: "#5b54ff", fg: "#ffffff" },
-  { label: "Cursor", slug: "cursor", bg: "#111111", fg: "#ffffff" },
-  { label: "GSAP", slug: "gsap", bg: "#0AE448", fg: "#0a0a0a" },
-  { label: "GitHub", slug: "github", bg: "#181717", fg: "#ffffff" },
-  { label: "Vercel", slug: "vercel", bg: "#0a0a0a", fg: "#ffffff" },
-  { label: "Tailwind CSS", slug: "tailwindcss", bg: "#2BBCF5", fg: "#ffffff" },
+  { label: "React", slug: "react", className: "bg-[#1FB6CB] text-white" },
+  { label: "Next.js", slug: "nextdotjs", className: "bg-[#1f1f1f] text-white" },
+  {
+    label: "TypeScript",
+    slug: "typescript",
+    className: "bg-[#2F74C0] text-white",
+  },
+  {
+    label: "shadcn/ui",
+    slug: "shadcnui",
+    className: "bg-[#5b54ff] text-white",
+  },
+  { label: "Cursor", slug: "cursor", className: "bg-[#111111] text-white" },
+  { label: "GSAP", slug: "gsap", className: "bg-[#0AE448] text-[#0a0a0a]" },
+  { label: "GitHub", slug: "github", className: "bg-[#181717] text-white" },
+  { label: "Vercel", slug: "vercel", className: "bg-[#0a0a0a] text-white" },
+  {
+    label: "Tailwind CSS",
+    slug: "tailwindcss",
+    className: "bg-[#2BBCF5] text-white",
+  },
 ];
 
 const CHIP_RADIUS = 14;
-const ICON_RADIUS = 10;
 const WALL_PAD = 16;
 
 type ChipState = {
@@ -151,11 +160,17 @@ export function Stack(): ReactNode {
       World.add(world, mouseConstraint);
 
       Events.on(mouseConstraint, "startdrag", () => {
-        container.style.cursor = "grabbing";
+        container.classList.replace("cursor-grab", "cursor-grabbing");
       });
       Events.on(mouseConstraint, "enddrag", () => {
-        container.style.cursor = "grab";
+        container.classList.replace("cursor-grabbing", "cursor-grab");
       });
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        for (let step = 0; step < 360; step++) {
+          Engine.update(engine, 1000 / 60);
+        }
+      }
 
       const runner = Runner.create();
       Runner.run(runner, engine);
@@ -223,7 +238,7 @@ export function Stack(): ReactNode {
           type="button"
           onClick={() => setResetKey((k) => k + 1)}
           aria-label="Reset stack"
-          className="focus-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors"
+          className="focus-visible:outline-ring border-foreground/8 bg-background text-foreground/70 hover:text-foreground absolute top-3 right-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
         >
           <RotateCcw
             className="h-4 w-4"
@@ -244,8 +259,7 @@ export function Stack(): ReactNode {
 
         <div
           ref={containerRef}
-          className="absolute inset-0 cursor-grab select-none"
-          style={{ touchAction: "none" }}
+          className="absolute inset-0 cursor-grab touch-none select-none"
         >
           {CHIPS.map((chip, i) => (
             <div
@@ -254,8 +268,7 @@ export function Stack(): ReactNode {
                 chipRefs.current[i] = el;
               }}
               data-stack-chip
-              className="pointer-events-none absolute top-0 left-0 will-change-transform"
-              style={{ transform: "translate3d(-9999px, -9999px, 0)" }}
+              className="pointer-events-none absolute top-0 left-0 transform-[translate3d(-9999px,_-9999px,_0)] will-change-transform"
             >
               <ChipPill chip={chip} />
             </div>
@@ -269,16 +282,10 @@ export function Stack(): ReactNode {
 function ChipPill({ chip }: { chip: Chip }): ReactNode {
   return (
     <div
-      className="dark:ring-1 dark:ring-white/15 inline-flex items-center gap-2 p-1 pr-2 text-[15px] font-medium tracking-tight sm:text-[16px]"
-      style={{
-        backgroundColor: chip.bg,
-        color: chip.fg,
-        borderRadius: `${CHIP_RADIUS}px`,
-      }}
+      className={`inline-flex items-center gap-2 rounded-[14px] p-1 pr-2 text-[15px] font-medium tracking-tight sm:text-[16px] dark:ring-1 dark:ring-white/15 ${chip.className}`}
     >
       <span
-        className="inline-flex h-8 w-8 items-center justify-center bg-white/95"
-        style={{ borderRadius: `${ICON_RADIUS}px` }}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/95"
         aria-hidden="true"
       >
         <img

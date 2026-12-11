@@ -126,22 +126,30 @@ export function PortraitMorph({
   const progressRef = useRef(0);
   const originRef = useRef<[number, number]>([0.5, 0.5]);
   const directionRef = useRef<[number, number]>([1, 0]);
-  const lastPointerRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number; t: number } | null>(
+    null
+  );
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    const renderer = new Renderer({
-      alpha: true,
-      premultipliedAlpha: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
-    });
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({
+        alpha: true,
+        premultipliedAlpha: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+      });
+    } catch {
+      return;
+    }
     const gl = renderer.gl;
     const canvas = gl.canvas as HTMLCanvasElement;
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.display = "block";
+    canvas.className = "block h-full w-full";
     container.appendChild(canvas);
 
     const scene = new Transform();
@@ -188,12 +196,8 @@ export function PortraitMorph({
       const w = container.clientWidth;
       const h = container.clientHeight;
       renderer.setSize(w, h);
-      canvas.style.width = "100%";
-      canvas.style.height = "100%";
-      program.uniforms.uResolution.value = [
-        w * renderer.dpr,
-        h * renderer.dpr,
-      ];
+
+      program.uniforms.uResolution.value = [w * renderer.dpr, h * renderer.dpr];
     };
     const ro = new ResizeObserver(resize);
     ro.observe(container);
@@ -213,7 +217,7 @@ export function PortraitMorph({
 
       const target = hoverRef.current ? 1 : 0;
       const stiffness = hoverRef.current ? 2.4 : 2.0;
-      const k = 1 - Math.exp(-stiffness * dt);
+      const k = reduceMotion ? 1 : 1 - Math.exp(-stiffness * dt);
       progressRef.current += (target - progressRef.current) * k;
 
       program.uniforms.uTime.value = time;
@@ -273,7 +277,11 @@ export function PortraitMorph({
       const x = (e.clientX - rect.left) / rect.width;
       const y = 1 - (e.clientY - rect.top) / rect.height;
       const last = lastPointerRef.current;
-      if (last && performance.now() - last.t < 80 && progressRef.current < 0.15) {
+      if (
+        last &&
+        performance.now() - last.t < 80 &&
+        progressRef.current < 0.15
+      ) {
         const vx = x - last.x;
         const vy = y - last.y;
         const mag = Math.hypot(vx, vy);
@@ -306,15 +314,14 @@ export function PortraitMorph({
       ref={containerRef}
       role="img"
       aria-label={alt}
-      className={className}
-      style={{ position: "relative", width: "100%", height: "100%", filter: "grayscale(100%)" }}
+      className={`${className ?? ""} relative h-full w-full grayscale`}
     >
       {!ready ? (
         <img
           src={srcA}
           alt={alt}
           draggable={false}
-          className="absolute inset-0 h-full w-full select-none object-cover"
+          className="absolute inset-0 h-full w-full object-cover select-none"
         />
       ) : null}
     </div>

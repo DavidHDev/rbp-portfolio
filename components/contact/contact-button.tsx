@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -11,6 +11,9 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function ContactButton(): ReactNode {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const ease = (duration: number) =>
+    reduceMotion ? { duration: 0 } : { duration, ease: EASE };
 
   const handleCopy = async (): Promise<void> => {
     try {
@@ -20,8 +23,7 @@ export function ContactButton(): ReactNode {
     } catch {
       const ta = document.createElement("textarea");
       ta.value = EMAIL;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
+      ta.className = "fixed opacity-0";
       document.body.appendChild(ta);
       ta.select();
       try {
@@ -45,9 +47,8 @@ export function ContactButton(): ReactNode {
       aria-label={
         copied ? "Email copied" : open ? `Copy ${EMAIL}` : "Show email"
       }
-      transition={{ layout: { duration: 0.55, ease: EASE } }}
-      style={{ borderRadius: 12 }}
-      className="focus-ring relative inline-flex h-11 cursor-pointer items-center justify-center bg-foreground px-5 text-sm font-medium text-background"
+      transition={{ layout: ease(0.55) }}
+      className="focus-visible:outline-ring bg-foreground text-background relative inline-flex h-11 cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
     >
       <motion.span
         layout="position"
@@ -61,7 +62,7 @@ export function ContactButton(): ReactNode {
               initial={{ opacity: 0, filter: "blur(8px)" }}
               animate={{ opacity: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, filter: "blur(8px)" }}
-              transition={{ duration: 0.35, ease: EASE }}
+              transition={ease(0.35)}
               className="inline-flex items-center gap-2 whitespace-nowrap"
             >
               <span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center">
@@ -72,7 +73,7 @@ export function ContactButton(): ReactNode {
                       initial={{ scale: 0.5, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.5, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: EASE }}
+                      transition={ease(0.2)}
                       className="inline-flex"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
@@ -83,7 +84,7 @@ export function ContactButton(): ReactNode {
                       initial={{ scale: 0.5, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.5, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: EASE }}
+                      transition={ease(0.2)}
                       className="inline-flex"
                     >
                       <Copy className="h-4 w-4" aria-hidden="true" />
@@ -100,7 +101,7 @@ export function ContactButton(): ReactNode {
               initial={{ opacity: 0, filter: "blur(8px)" }}
               animate={{ opacity: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, filter: "blur(8px)" }}
-              transition={{ duration: 0.35, ease: EASE }}
+              transition={ease(0.35)}
               className="inline-flex items-center gap-2 whitespace-nowrap"
             >
               <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />

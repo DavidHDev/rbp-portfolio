@@ -1,6 +1,12 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { useRef, useSyncExternalStore, type ReactNode } from "react";
 
 import { DottedPattern } from "@/components/ui/dotted-pattern";
@@ -29,6 +35,7 @@ function PolaroidCard({
   index: number;
 }): ReactNode {
   const ref = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 220, damping: 18, mass: 0.6 });
@@ -38,7 +45,7 @@ function PolaroidCard({
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>): void => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || reduceMotion) return;
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -60,13 +67,22 @@ function PolaroidCard({
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      initial={{ opacity: 0, y: -120, filter: "blur(18px)", rotate: photo.rotate }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)", rotate: photo.rotate }}
-      transition={{
-        duration: 0.9,
-        delay: 0.05 + index * 0.08,
-        ease: EASE,
+      initial={{
+        opacity: 0,
+        y: -120,
+        filter: "blur(18px)",
+        rotate: photo.rotate,
       }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)", rotate: photo.rotate }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : {
+              duration: 0.9,
+              delay: 0.05 + index * 0.08,
+              ease: EASE,
+            }
+      }
       style={{
         x: tx,
         y: ty,
@@ -87,11 +103,13 @@ export function PolaroidStrip(): ReactNode {
   );
 
   if (!mounted) {
-    return <div aria-hidden="true" className="h-[clamp(8rem,15vw,12rem)] w-full" />;
+    return (
+      <div aria-hidden="true" className="h-[clamp(8rem,15vw,12rem)] w-full" />
+    );
   }
 
   return (
-    <div className="flex flex-wrap w-full items-start justify-center gap-1 px-4 sm:gap-1.5 sm:px-8">
+    <div className="flex w-full flex-wrap items-start justify-center gap-1 px-4 sm:gap-1.5 sm:px-8">
       {PHOTOS.map((photo, i) => (
         <PolaroidCard key={photo.id} photo={photo} index={i} />
       ))}

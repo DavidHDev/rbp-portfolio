@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 
 type Entry = {
@@ -9,7 +9,7 @@ type Entry = {
   role: string;
   period: string;
   slug?: string;
-  brand?: string;
+  brandClass?: string;
 };
 
 const ENTRIES: Entry[] = [
@@ -18,48 +18,48 @@ const ENTRIES: Entry[] = [
     role: "Senior Design Engineer",
     period: "Mar 2024 – Present",
     slug: "linear",
-    brand: "#5E6AD2",
+    brandClass: "bg-[#5E6AD2]",
   },
   {
     company: "Vercel",
     role: "Product Designer",
     period: "Aug 2022 – Feb 2024",
     slug: "vercel",
-    brand: "#0a0a0a",
+    brandClass: "bg-[#0a0a0a]",
   },
   {
     company: "Stripe",
     role: "Design Engineer",
     period: "Jun 2021 – Jul 2022",
     slug: "stripe",
-    brand: "#635BFF",
+    brandClass: "bg-[#635BFF]",
   },
   {
     company: "Figma",
     role: "UI Engineer",
     period: "Sep 2019 – May 2021",
     slug: "figma",
-    brand: "#A259FF",
+    brandClass: "bg-[#A259FF]",
   },
   {
     company: "Notion",
     role: "Product Designer",
     period: "Jan 2018 – Aug 2019",
     slug: "notion",
-    brand: "#111111",
+    brandClass: "bg-[#111111]",
   },
   {
     company: "Airbnb",
     role: "Design Intern",
     period: "May 2017 – Dec 2017",
     slug: "airbnb",
-    brand: "#FF5A5F",
+    brandClass: "bg-[#FF5A5F]",
   },
   {
     company: "Freelance",
     role: "Designer & Developer",
     period: "2015 – 2017",
-    brand: "#0AE448",
+    brandClass: "bg-[#0AE448]",
   },
 ];
 
@@ -69,6 +69,7 @@ const ROW_GAP = 8;
 
 export function Experience(): ReactNode {
   const [open, setOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const collapsedHeight =
     Math.floor(COLLAPSED_COUNT) * ROW_HEIGHT +
     Math.floor(COLLAPSED_COUNT) * ROW_GAP +
@@ -86,20 +87,22 @@ export function Experience(): ReactNode {
         }`}
       >
         <motion.div
-          className="relative"
+          className="relative overflow-hidden"
           initial={false}
           animate={{
             height: open ? "auto" : collapsedHeight,
           }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          style={{ overflow: "hidden" }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
+          }
         >
           <ul className="flex flex-col gap-2">
             {ENTRIES.map((entry) => (
               <li
                 key={`${entry.company}-${entry.period}`}
-                className="bg-background border-foreground/5 flex items-center gap-4 rounded-3xl border p-2"
-                style={{ minHeight: ROW_HEIGHT }}
+                className="bg-background border-foreground/5 flex min-h-[64px] items-center gap-4 rounded-3xl border p-2"
               >
                 <CompanyLogo entry={entry} />
                 <div className="flex min-w-0 flex-col">
@@ -124,18 +127,9 @@ export function Experience(): ReactNode {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: reduceMotion ? 0 : 0.25 }}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0"
-              style={{
-                height: ROW_HEIGHT,
-                backdropFilter: "blur(10px)",
-                WebkitBackdropFilter: "blur(10px)",
-                maskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 80%)",
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, transparent 0%, black 80%)",
-              }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[64px] [mask-image:linear-gradient(to_bottom,_transparent_0%,_black_80%)] backdrop-blur-[10px]"
             />
           )}
         </AnimatePresence>
@@ -145,7 +139,7 @@ export function Experience(): ReactNode {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className={`focus-ring text-foreground flex w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent text-[15px] font-medium tracking-tight ${
+            className={`focus-visible:outline-ring text-foreground flex w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent text-[15px] font-medium tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
               open
                 ? "relative mt-4"
                 : "absolute inset-x-0 bottom-0 z-10 py-3 sm:py-4"
@@ -154,7 +148,7 @@ export function Experience(): ReactNode {
             {open ? "Show less" : `Show ${hiddenCount} more`}
             <motion.span
               animate={{ rotate: open ? 180 : 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: reduceMotion ? 0 : 0.25 }}
               className="inline-flex"
             >
               <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -170,12 +164,8 @@ function CompanyLogo({ entry }: { entry: Entry }): ReactNode {
   const initials = entry.company.charAt(0);
   return (
     <span
-      className="ring-foreground/8 inline-flex h-12 w-12 shrink-0 items-center justify-center bg-white ring-1 dark:ring-white/10"
+      className={`ring-foreground/8 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] ring-1 dark:ring-white/10 ${entry.slug ? "bg-white" : (entry.brandClass ?? "bg-white")}`}
       aria-hidden="true"
-      style={{
-        borderRadius: 14,
-        ...(entry.slug ? {} : { backgroundColor: entry.brand }),
-      }}
     >
       {entry.slug ? (
         <img
